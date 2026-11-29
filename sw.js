@@ -2,7 +2,7 @@
    Shell + data are precached so the app opens offline.
    Renders are cached as you view them, capped so the phone never fills up. */
 
-var VERSION = 'v1';
+var VERSION = 'v3';
 var SHELL = 'mjref-shell-' + VERSION;
 var IMGS = 'mjref-img-' + VERSION;
 var IMG_CAP = 700;
@@ -86,7 +86,24 @@ self.addEventListener('fetch', function (e) {
 
   if (url.origin !== self.location.origin) return;
 
-  /* Shell and data: serve from cache, refresh in the background. */
+  /* Data files decide what the sprite tiles mean, so a stale index paired
+     with fresh sprites misaligns everything. Those go network-first and
+     fall back to cache only when offline. */
+  if (url.pathname.indexOf('/data/') !== -1) {
+    e.respondWith(
+      caches.open(SHELL).then(function (cache) {
+        return fetch(req).then(function (res) {
+          if (res && res.ok) cache.put(req, res.clone()).catch(function () {});
+          return res;
+        }).catch(function () {
+          return cache.match(req, { ignoreSearch: true });
+        });
+      })
+    );
+    return;
+  }
+
+  /* Shell: serve from cache, refresh in the background. */
   e.respondWith(
     caches.open(SHELL).then(function (cache) {
       return cache.match(req, { ignoreSearch: true }).then(function (hit) {

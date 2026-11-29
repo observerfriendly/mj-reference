@@ -28,7 +28,19 @@ def main():
             img = img[len(PREFIX):]
         out.append([r["keyword"], cat_ix[r["category"]], img, ver_ix[r["version"]]])
 
-    out.sort(key=lambda e: e[0].lower())
+    # Plain lexical order buries the useful vocabulary: ASCII punctuation and
+    # digits sort before letters, so the first screens were nothing but
+    # "! Exclimation Mark", "# Number Sign" and friends. Letters first,
+    # then digits, then symbols; alphabetical within each band.
+    def rank(name):
+        c = name.lstrip()[:1]
+        if c.isalpha():
+            return 0
+        if c.isdigit():
+            return 1
+        return 2
+
+    out.sort(key=lambda e: (rank(e[0]), e[0].lower()))
 
     payload = {"prefix": PREFIX, "cats": cats, "vers": vers, "rows": out}
     path = os.path.join(DATA, "index.json")

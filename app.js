@@ -1,5 +1,17 @@
 'use strict';
 
+/* Diagnostic: surface any boot failure on the page itself. The app runs in a
+   cross-origin iframe whose console cannot be read from outside. */
+window.addEventListener('error', function (ev) {
+  var b = document.getElementById('count') || document.body;
+  if (b) b.textContent = 'ERR: ' + (ev.message || '?') + ' @ ' +
+    (ev.filename || '?').split('/').pop() + ':' + (ev.lineno || '?');
+});
+window.addEventListener('unhandledrejection', function (ev) {
+  var b = document.getElementById('count') || document.body;
+  if (b) b.textContent = 'REJECT: ' + ((ev.reason && (ev.reason.message || ev.reason)) || '?');
+});
+
 var PAGE = 48;
 var THUMB_W = 320;
 
