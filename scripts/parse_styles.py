@@ -1,3 +1,4 @@
+import html
 import json
 import os
 import re
@@ -40,7 +41,7 @@ VERSION_ORDER = {
 def clean(text):
     text = TAG_RE.sub(" ", text)
     text = EMOJI_RE.sub(" ", text)
-    text = text.replace("&amp;", "&").replace("&nbsp;", " ")
+    text = html.unescape(text).replace("\xa0", " ")
     text = re.sub(r"\s+", " ", text)
     return text.strip(" .*_|")
 

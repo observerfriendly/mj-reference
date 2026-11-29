@@ -19112,6 +19112,14 @@
 "image": "https://raw.githubusercontent.com/willwulfken/MidJourney-Styles-and-Keywords-Reference/main/Images/MJ_V4/V4_Alpha_3.5/Midjourney_Styles/Unicode_Symbols/Exclimation_Mark.webp"
 },
 {
+"keyword": "\" Quotation Mark",
+"category": "Intangibles",
+"section": "Unicode Symbols",
+"page": "Intangibles",
+"version": "MJ_V4",
+"image": "https://raw.githubusercontent.com/willwulfken/MidJourney-Styles-and-Keywords-Reference/main/Images/MJ_V4/V4_Alpha_3.5/Midjourney_Styles/Unicode_Symbols/Quotation_Mark.webp"
+},
+{
 "keyword": "# Number Sign",
 "category": "Intangibles",
 "section": "Unicode Symbols",
@@ -19144,36 +19152,12 @@
 "image": "https://raw.githubusercontent.com/willwulfken/MidJourney-Styles-and-Keywords-Reference/main/Images/MJ_V4/V4_Alpha_3.5/Midjourney_Styles/Unicode_Symbols/Ampersand.webp"
 },
 {
-"keyword": "&#x22; Quotation Mark",
-"category": "Intangibles",
-"section": "Unicode Symbols",
-"page": "Intangibles",
-"version": "MJ_V4",
-"image": "https://raw.githubusercontent.com/willwulfken/MidJourney-Styles-and-Keywords-Reference/main/Images/MJ_V4/V4_Alpha_3.5/Midjourney_Styles/Unicode_Symbols/Quotation_Mark.webp"
-},
-{
-"keyword": "&#x27; Apostrophe",
+"keyword": "' Apostrophe",
 "category": "Intangibles",
 "section": "Unicode Symbols",
 "page": "Intangibles",
 "version": "MJ_V4",
 "image": "https://raw.githubusercontent.com/willwulfken/MidJourney-Styles-and-Keywords-Reference/main/Images/MJ_V4/V4_Alpha_3.5/Midjourney_Styles/Unicode_Symbols/Apostrophe.webp"
-},
-{
-"keyword": "&#x5C; Backslash",
-"category": "Intangibles",
-"section": "Unicode Symbols",
-"page": "Intangibles",
-"version": "MJ_V4",
-"image": "https://raw.githubusercontent.com/willwulfken/MidJourney-Styles-and-Keywords-Reference/main/Images/MJ_V4/V4_Alpha_3.5/Midjourney_Styles/Unicode_Symbols/Backslash.webp"
-},
-{
-"keyword": "&#x7C; Vertical Bar",
-"category": "Intangibles",
-"section": "Unicode Symbols",
-"page": "Intangibles",
-"version": "MJ_V4",
-"image": "https://raw.githubusercontent.com/willwulfken/MidJourney-Styles-and-Keywords-Reference/main/Images/MJ_V4/V4_Alpha_3.5/Midjourney_Styles/Unicode_Symbols/Vertical_Bar.webp"
 },
 {
 "keyword": "( Left Parenthesis",
@@ -19358,6 +19342,14 @@
 "page": "Intangibles",
 "version": "MJ_V4",
 "image": "https://raw.githubusercontent.com/willwulfken/MidJourney-Styles-and-Keywords-Reference/main/Images/MJ_V4/V4_Alpha_3.5/Midjourney_Styles/Unicode_Symbols/Left_Square_Bracket.webp"
+},
+{
+"keyword": "\\ Backslash",
+"category": "Intangibles",
+"section": "Unicode Symbols",
+"page": "Intangibles",
+"version": "MJ_V4",
+"image": "https://raw.githubusercontent.com/willwulfken/MidJourney-Styles-and-Keywords-Reference/main/Images/MJ_V4/V4_Alpha_3.5/Midjourney_Styles/Unicode_Symbols/Backslash.webp"
 },
 {
 "keyword": "] Right Square Bracket",
@@ -21798,6 +21790,14 @@
 "page": "Intangibles",
 "version": "MJ_V4",
 "image": "https://raw.githubusercontent.com/willwulfken/MidJourney-Styles-and-Keywords-Reference/main/Images/MJ_V4/V4_Alpha_3.5/Midjourney_Styles/Vast.webp"
+},
+{
+"keyword": "Vertical Bar",
+"category": "Intangibles",
+"section": "Unicode Symbols",
+"page": "Intangibles",
+"version": "MJ_V4",
+"image": "https://raw.githubusercontent.com/willwulfken/MidJourney-Styles-and-Keywords-Reference/main/Images/MJ_V4/V4_Alpha_3.5/Midjourney_Styles/Unicode_Symbols/Vertical_Bar.webp"
 },
 {
 "keyword": "Vertigo",
