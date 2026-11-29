@@ -92,16 +92,6 @@ function tileFor(r, kw) {
   return el2;
 }
 
-function sourcesFor(path) {
-  var raw = DB.prefix + path;
-  return [
-    'https://cdn.jsdelivr.net/gh/' + SRC_REPO + '@main/' + path,
-    'https://wsrv.nl/?url=' + encodeURIComponent(raw.replace(/^https?:\/\//, '')) +
-      '&w=' + THUMB_W + '&output=webp&q=72',
-    raw
-  ];
-}
-
 /* ---------- clipboard ---------- */
 function toast(msg) {
   el.toast.textContent = msg;
