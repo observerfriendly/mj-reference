@@ -117,3 +117,10 @@ main{padding:0 14px 48px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 
 [hidden]{display:none !important}
+
+.back{
+  appearance:none;border:0;background:none;color:var(--mute);
+  font:400 13px/1 var(--sans);padding:14px 2px 2px;cursor:pointer;
+}
+.back:active{opacity:.6}
+.back-arrow{font-style:normal;margin-right:5px}

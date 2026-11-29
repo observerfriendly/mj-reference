@@ -31,6 +31,8 @@ var el = {
   empty: document.getElementById('empty'),
   sentinel: document.getElementById('sentinel'),
   codelist: document.getElementById('codelist'),
+  home: document.getElementById('home'),
+  back: document.getElementById('back'),
   toast: document.getElementById('toast'),
   searchwrap: document.getElementById('searchwrap')
 };
@@ -43,6 +45,52 @@ var el = {
 var SRC_REPO = 'willwulfken/MidJourney-Styles-and-Keywords-Reference';
 
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+var MODE = window.MJREF_IMAGE_MODE || 'sprites';
+var RW = window.MJREF_REMOTE_WIDTH || 512;
+
+/* Sprite mode: one tile out of a bundled sheet, addressed by position. */
+function spriteTile(gi) {
+  var d = document.createElement('div');
+  d.className = 'thumb';
+  d.style.backgroundImage = 'url(sprites/s' + pad2(Math.floor(gi / 256)) + '.webp)';
+  d.style.backgroundPosition =
+    (gi % 16) / 15 * 100 + '% ' + Math.floor((gi % 256) / 16) / 15 * 100 + '%';
+  return d;
+}
+
+/* Remote mode: the render itself, resized on the fly. Walks a source list
+   on error so a dead proxy degrades to the original rather than a blank. */
+function remoteTile(path, alt) {
+  var raw = DB.prefix + path;
+  var srcs = [
+    'https://wsrv.nl/?url=' + encodeURIComponent(raw.replace(/^https?:\/\//, '')) +
+      '&w=' + RW + '&output=webp&q=80',
+    'https://cdn.jsdelivr.net/gh/' + SRC_REPO + '@main/' + path,
+    raw
+  ];
+  var im = document.createElement('img');
+  im.className = 'thumb';
+  im.loading = 'lazy';
+  im.decoding = 'async';
+  im.alt = alt;
+  var at = 0;
+  im.src = srcs[0];
+  im.addEventListener('error', function () {
+    at += 1;
+    if (at < srcs.length) im.src = srcs[at];
+  });
+  return im;
+}
+
+function tileFor(r, kw) {
+  var el2 = MODE === 'remote' ? remoteTile(r[2], kw) : spriteTile(r[4]);
+  if (MODE !== 'remote') {
+    el2.setAttribute('role', 'img');
+    el2.setAttribute('aria-label', kw);
+  }
+  return el2;
+}
 
 function sourcesFor(path) {
   var raw = DB.prefix + path;
@@ -122,17 +170,7 @@ function cardFor(r) {
   card.setAttribute('role', 'button');
   card.tabIndex = 0;
 
-  /* Tiles come from bundled sprite sheets on this same origin. Every
-     external image host is blocked inside a published artifact sandbox,
-     so remote thumbnails cannot be used there at all. */
-  var gi = r[4];
-  var img = document.createElement('div');
-  img.className = 'thumb';
-  img.setAttribute('role', 'img');
-  img.setAttribute('aria-label', kw);
-  img.style.backgroundImage = 'url(sprites/s' + pad2(Math.floor(gi / 256)) + '.webp)';
-  img.style.backgroundPosition =
-    (gi % 16) / 15 * 100 + '% ' + Math.floor((gi % 256) / 16) / 15 * 100 + '%';
+  var img = tileFor(r, kw);
 
   var cap = document.createElement('div');
   cap.className = 'cap';
@@ -154,6 +192,83 @@ function cardFor(r) {
     if (e.key === 'Enter' || e.key === ' ') hit(e);
   });
   return card;
+}
+
+/* ---------- table of contents ----------
+   Landing on 4,951 cards gives you nowhere to start, so the homepage is the
+   25 categories, each showing one render from inside it. Search still
+   reaches everything from anywhere. */
+function buildHome() {
+  var counts = {};
+  var sample = {};
+  for (var i = 0; i < DB.rows.length; i++) {
+    var ci = DB.rows[i][1];
+    counts[ci] = (counts[ci] || 0) + 1;
+    if (sample[ci] === undefined) sample[ci] = DB.rows[i];
+  }
+
+  var order = DB.cats.map(function (name, ix) { return { name: name, ix: ix }; });
+  order.sort(function (a, b) { return (counts[b.ix] || 0) - (counts[a.ix] || 0); });
+
+  var grid = document.createElement('div');
+  grid.className = 'grid';
+
+  order.forEach(function (c) {
+    if (!counts[c.ix]) return;
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+
+    card.appendChild(tileFor(sample[c.ix], c.name));
+
+    var cap = document.createElement('div');
+    cap.className = 'cap';
+    var t = document.createElement('div');
+    t.className = 'kw';
+    t.textContent = c.name;
+    var n = document.createElement('div');
+    n.className = 'cat';
+    n.textContent = counts[c.ix].toLocaleString() + ' keywords';
+    cap.appendChild(t);
+    cap.appendChild(n);
+    card.appendChild(cap);
+
+    var go = function () { openCat(c.ix); };
+    card.addEventListener('click', go);
+    card.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+    });
+    grid.appendChild(card);
+  });
+
+  el.home.textContent = '';
+  el.home.appendChild(grid);
+}
+
+function openCat(ix) {
+  activeCat = ix;
+  Array.prototype.forEach.call(el.chips.children, function (c, n) {
+    c.classList.toggle('on', n === ix + 1);
+  });
+  showBrowse();
+  applyFilter();
+}
+
+function showHome() {
+  el.home.hidden = false;
+  document.getElementById('browse').hidden = true;
+  el.chips.hidden = true;
+  el.back.hidden = true;
+  window.scrollTo(0, 0);
+}
+
+function showBrowse() {
+  el.home.hidden = true;
+  document.getElementById('browse').hidden = false;
+  el.chips.hidden = false;
+  el.back.hidden = false;
+  window.scrollTo(0, 0);
 }
 
 /* ---------- chips ---------- */
@@ -277,9 +392,23 @@ Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) {
     document.getElementById('styles').hidden = view !== 'styles';
     document.getElementById('codes').hidden = view !== 'codes';
     el.searchwrap.hidden = view !== 'styles';
-    el.chips.hidden = view !== 'styles';
+    var onHome = !el.home.hidden;
+    el.chips.hidden = view !== 'styles' || onHome;
+    el.back.hidden = view !== 'styles' || onHome;
     window.scrollTo(0, 0);
   });
+});
+
+el.back.addEventListener('click', function () {
+  activeCat = null;
+  el.q.value = '';
+  query = '';
+  el.clear.hidden = true;
+  Array.prototype.forEach.call(el.chips.children, function (c, n) {
+    c.classList.toggle('on', n === 0);
+  });
+  applyFilter();
+  showHome();
 });
 
 /* ---------- search input ---------- */
@@ -287,6 +416,7 @@ var deb;
 el.q.addEventListener('input', function () {
   query = el.q.value;
   el.clear.hidden = !query;
+  if (query) showBrowse();
   clearTimeout(deb);
   deb = setTimeout(applyFilter, 110);
 });
@@ -316,7 +446,9 @@ Promise.all([
   el.q.placeholder = 'Search ' + DB.rows.length.toLocaleString() + ' keywords';
   buildChips();
   buildCodes();
+  buildHome();
   applyFilter();
+  showHome();
 }).catch(function () {
   el.count.textContent = 'Could not load the reference data.';
 });
