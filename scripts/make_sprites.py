@@ -52,7 +52,7 @@ def main():
             except Exception:
                 missing += 1
         path = os.path.join(OUT, "s%02d.webp" % s)
-        sheet.save(path, "WEBP", quality=72, method=5)
+        sheet.save(path, "WEBP", quality=66, method=5)
         total += os.path.getsize(path)
 
     print("tiles      : %d" % n)
