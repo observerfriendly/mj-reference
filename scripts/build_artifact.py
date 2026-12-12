@@ -27,10 +27,14 @@ def main():
     for name in ("index.json", "params.json"):
         shutil.copy2(ROOT / "data" / name, OUT / "data" / name)
     shutil.copytree(ROOT / "icons", OUT / "icons", dirs_exist_ok=True)
-    rows = json.loads((ROOT / "data" / "index.json").read_text(encoding="utf-8"))["rows"]
-    (ROOT / "tmp" / "thumb-paths.json").write_text(
-        json.dumps({str(i): row[2] for i, row in enumerate(rows)}), encoding="utf-8"
-    )
+    # The first run of older checkouts had no cache map. Once present, the
+    # fetcher maintains it and leaves failed or stale thumbnails out.
+    cache_map = ROOT / "tmp" / "thumb-paths.json"
+    if not cache_map.exists():
+        rows = json.loads((ROOT / "data" / "index.json").read_text(encoding="utf-8"))["rows"]
+        cache_map.write_text(
+            json.dumps({str(i): row[2] for i, row in enumerate(rows)}), encoding="utf-8"
+        )
     (OUT / "config.js").write_text(
         "window.MJREF_IMAGE_MODE = 'sprites';\n", encoding="utf-8"
     )
