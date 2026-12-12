@@ -4,3 +4,4 @@ dist/
 node_modules/
 sprites/
 tmp/
+__pycache__/

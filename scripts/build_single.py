@@ -8,13 +8,14 @@ anywhere that can open an HTML page at all.
 import json
 import os
 import re
+from pathlib import Path
 
-ROOT = "/home/claude/mjref"
-OUT = os.path.join(ROOT, "dist", "mj-reference-single.html")
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "dist" / "mj-reference-single.html"
 
 
 def read(p):
-    with open(os.path.join(ROOT, p), encoding="utf-8") as fh:
+    with open(ROOT / p, encoding="utf-8") as fh:
         return fh.read()
 
 
@@ -58,6 +59,8 @@ def main():
         '<link rel="stylesheet" href="app.css">',
         "<style>\n" + css + "\n</style>",
     )
+    html = html.replace('<script src="config.js"></script>',
+                        '<script>\n' + read('config.js') + '\n</script>')
     html = html.replace('<link rel="manifest" href="manifest.webmanifest">', "")
     html = html.replace('<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">', "")
     html = html.replace('<link rel="icon" href="icons/icon-192.png">', "")
@@ -75,7 +78,7 @@ def main():
     print("wrote", OUT)
     print("size: %.0f KB" % (size / 1024))
     # sanity: the boot swap actually applied
-    body = read(os.path.join("dist", "mj-reference-single.html"))
+    body = OUT.read_text(encoding="utf-8")
     for probe, label in [
         ("d-index", "inline index data"),
         ("d-params", "inline params data"),

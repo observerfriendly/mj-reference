@@ -2,7 +2,7 @@
    Shell + data are precached so the app opens offline.
    Renders are cached as you view them, capped so the phone never fills up. */
 
-var VERSION = 'v3';
+var VERSION = 'v4';
 var SHELL = 'mjref-shell-' + VERSION;
 var IMGS = 'mjref-img-' + VERSION;
 var IMG_CAP = 700;
@@ -12,6 +12,7 @@ var SHELL_FILES = [
   'index.html',
   'app.css',
   'app.js',
+  'config.js',
   'manifest.webmanifest',
   'data/index.json',
   'data/params.json',

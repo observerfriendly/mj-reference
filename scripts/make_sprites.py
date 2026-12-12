@@ -8,12 +8,14 @@ background-position. Index i lives in sheet i//256 at (row, col).
 
 import json
 import os
+from pathlib import Path
 
 from PIL import Image
 
-THUMBS = "/home/claude/build/thumbs"
-OUT = "/home/claude/mjref/sprites"
-DATA = "/home/claude/mjref/data/index.json"
+ROOT = Path(__file__).resolve().parent.parent
+THUMBS = ROOT / "tmp" / "thumbs"
+OUT = ROOT / "dist" / "artifact" / "sprites"
+DATA = ROOT / "data" / "index.json"
 
 TILE = 96
 GRID = 16
@@ -25,11 +27,6 @@ def main():
     with open(DATA, encoding="utf-8") as fh:
         rows = json.load(fh)["rows"]
     n = len(rows)
-    # Thumbnails were downloaded under the previous row order. Sorting changed
-    # after the entity fix, so map each row to its thumbnail by image path.
-    with open("/home/claude/build/pathmap.json", encoding="utf-8") as fh:
-        pathmap = json.load(fh)
-
     os.makedirs(OUT, exist_ok=True)
     for stale in os.listdir(OUT):
         if stale.endswith(".webp"):
@@ -45,7 +42,7 @@ def main():
             i = s * PER + p
             if i >= n:
                 break
-            src = os.path.join(THUMBS, "%04d.webp" % pathmap.get(rows[i][2], -1))
+            src = os.path.join(THUMBS, "%04d.webp" % i)
             if not os.path.exists(src):
                 missing += 1
                 continue

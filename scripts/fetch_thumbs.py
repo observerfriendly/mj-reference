@@ -12,11 +12,14 @@ import sys
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from PIL import Image
 
-DATA = "/home/claude/mjref/data/index.json"
-OUT = "/home/claude/build/thumbs"
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data" / "index.json"
+OUT = ROOT / "tmp" / "thumbs"
+CACHE_MAP = ROOT / "tmp" / "thumb-paths.json"
 TILE = 96
 WORKERS = 6
 RETRY = 2
@@ -27,6 +30,10 @@ ROWS = DB["rows"]
 PREFIX = DB["prefix"]
 
 os.makedirs(OUT, exist_ok=True)
+try:
+    old_paths = json.loads(CACHE_MAP.read_text(encoding="utf-8"))
+except (FileNotFoundError, ValueError):
+    old_paths = {}
 
 limit = int(sys.argv[1]) if len(sys.argv) > 1 else len(ROWS)
 start = int(sys.argv[2]) if len(sys.argv) > 2 else 0
@@ -37,13 +44,15 @@ fail = 0
 skip = 0
 bytes_in = 0
 t0 = time.time()
+valid_indices = set()
 
 
 def grab(i):
     global ok, fail, skip, bytes_in
     dest = os.path.join(OUT, "%04d.webp" % i)
-    if os.path.exists(dest):
+    if os.path.exists(dest) and old_paths.get(str(i)) == ROWS[i][2]:
         skip += 1
+        valid_indices.add(i)
         return
     url = PREFIX + ROWS[i][2]
     for attempt in range(RETRY + 1):
@@ -56,8 +65,11 @@ def grab(i):
             im.thumbnail((TILE, TILE), Image.LANCZOS)
             canvas = Image.new("RGB", (TILE, TILE), (18, 18, 18))
             canvas.paste(im, ((TILE - im.width) // 2, (TILE - im.height) // 2))
-            canvas.save(dest, "WEBP", quality=70, method=4)
+            temp = str(dest) + ".tmp"
+            canvas.save(temp, "WEBP", quality=70, method=4, format="WEBP")
+            os.replace(temp, dest)
             ok += 1
+            valid_indices.add(i)
             return
         except Exception:
             if attempt == RETRY:
@@ -81,3 +93,5 @@ print("on disk   : %d / %d  (%.0f KB avg)" % (
 if ok:
     remain = len(ROWS) - done
     print("eta rest  : %.1f min" % (remain / (ok / el) / 60))
+valid = {str(i): ROWS[i][2] for i in valid_indices}
+CACHE_MAP.write_text(json.dumps(valid), encoding="utf-8")
